@@ -85,7 +85,6 @@ index.html               # Main site — GitHub Pages entry
 cancel.html              # Stripe Checkout cancel-redirect page
 success.html             # Stripe Checkout success-redirect page
 CLAUDE.md                # Dev context + Dev Protocol
-PAYMENT_PLAN.md          # Canadian payment infrastructure plan
 README.md                # This file
 SECURITY.md              # Security policy
 Images/                  # Site images and favicons
