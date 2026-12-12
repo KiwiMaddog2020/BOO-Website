@@ -1,5 +1,7 @@
 # BOO WORLD — One-Shot Build Prompt (v0.91, looped to the 90% bar)
 
+> **Status (checked 2026-12-12):** build prompt. BOO World (`Games/boo-world.html`) exists but is not linked from the site. Index: [README.md](README.md).
+
 > The prompt below is engineered to produce a complete, tuned, SMW-caliber game in a
 > single generation. The remaining 10% is deliberately reserved: personal taste passes
 > (feel nudges, palette dials, level-design edits) that only playtesting can drive.

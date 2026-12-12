@@ -1,5 +1,7 @@
 # BOO Merch Plan — Fourthwall
 
+> **Status (checked 2026-12-12):** proposal. The store is not connected, so the Merch section shows COMING SOON. Index: [README.md](README.md).
+
 **Status:** Proposal for Kevin's approval. Nothing purchased, no account created, no files committed.
 **Owner:** Kevin (band lead / sole dev) — Dev drafted this
 **Research date:** All Fourthwall facts below were checked on **2026-09-06**. Prices and fee rates move; re-verify anything older than ~60 days before launch.

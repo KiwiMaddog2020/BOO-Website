@@ -1,5 +1,7 @@
 # BOO Survivors — Progression & Multi-Level Architecture (V1_396)
 
+> **Status (checked 2026-12-12):** design record. Sections 8 and 9 describe BOO Survivors as it ships; the earlier sections are the plan that led there, and their line numbers have drifted. Index: [README.md](README.md).
+
 Architect: Fable (advisory + specs). Implementers: Opus (high) / Sonnet (xhigh–high) per phase.
 Goal: take the game from one polished endless level to a fully fledged game — **85/100**
 where 100 = Vampire Survivors base-game progression/depth. Kevin's directives: lock part of

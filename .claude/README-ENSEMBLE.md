@@ -22,7 +22,7 @@ This `.claude/` directory is managed by [The Ensemble](https://github.com/KiwiMa
 
 ## Re-opening a Virtuoso chat for this repo
 
-1. `cd /Users/kevin/Documents/GitHub/BOO-Website/BOO-Website`
+1. `cd <repo root>`
 2. Open a fresh Claude Code chat here
 3. Run `/ensemble:agent-onboard` once the plugin is installed. The chat re-reads the charter, refreshes its status, and reports in rapid-fire format. Or paste `AGENT_BOOTSTRAP.md` from the Ensemble plugin bundle.
 
