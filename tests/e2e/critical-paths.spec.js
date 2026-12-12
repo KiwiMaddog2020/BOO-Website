@@ -277,7 +277,12 @@ test.describe('BOO website — critical paths', () => {
     for (const id of ids) {
       await toggle.click();
       await expect(page.locator('body')).toHaveClass(/nav-overlay-open/);
-      await page.locator(`#nav-overlay .nav-tile[data-section="${id}"]`).click();
+      const tile = page.locator(`#nav-overlay .nav-tile[data-section="${id}"]`);
+      await expect(tile).toBeVisible();
+      await expect(tile).toHaveCSS('opacity', '1');
+      // WebKit can report the tile as never 'stable' while the overlay's
+      // staggered fade settles, so tap it once it is fully shown.
+      await tile.click({ force: true });
       await expect(page.locator(`section#${id}`)).toHaveClass(/section-active/, { timeout: 5000 });
       await expect(page.locator('section.section-active')).toHaveCount(1);
       await expect(page.locator('body')).not.toHaveClass(/nav-overlay-open/);
