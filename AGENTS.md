@@ -19,7 +19,7 @@ Psychedelic rock band website for **Bunch of Others (BOO)** — Kelowna, BC. Sin
 - **Analytics:** Google Analytics — ID `G-ELVHNXC9MJ`
 - **Hosting:** GitHub Pages
 - **Version control:** Git + GitHub Desktop (Windows)
-- **Tests (V1_104+):** Playwright E2E: `tests/e2e/critical-paths.spec.js` (22 tests) + `tests/e2e/game-rules.spec.js` (Neon Snake rules, chromium only) + `tests/e2e/arcade-games.spec.js` (every game boots with zero uncaught errors and a sized canvas; phone no-overflow) across 5 projects (chromium / mobile-android / mobile-ios / ipad-mini-landscape / ipad-pro-portrait). CI deploy is gated on this suite and `node tools/check-static.mjs` passing (V1_166). Local runs without WebKit: `--project=chromium --project=mobile-android`
+- **Tests (V1_104+):** Playwright E2E: `tests/e2e/critical-paths.spec.js` (25 tests) + `tests/e2e/game-rules.spec.js` (Snake, Brickbreaker and Clyde rules, chromium only) + `tests/e2e/arcade-games.spec.js` (every game boots with zero uncaught errors and a sized canvas; phone no-overflow) across 5 projects (chromium / mobile-android / mobile-ios / ipad-mini-landscape / ipad-pro-portrait). CI deploy is gated on this suite and `node tools/check-static.mjs` passing (V1_166). Local runs without WebKit: `--project=chromium --project=mobile-android`
 - **CI:** GitHub Actions — `.github/workflows/test.yml` runs Playwright on push/PR to `main`
 - **PWA (V1_116+):** `manifest.webmanifest` makes the site installable on Android + iOS Add-to-Home-Screen
 - **SEO/discovery (V1_108):** `sitemap.xml`, `robots.txt`, JSON-LD `MusicGroup` schema; `humans.txt` credits (V1_121)

@@ -13,6 +13,9 @@
 //   4. a11y     every <img> has an alt attribute and every <iframe> a title.
 //      csp      every page keeps its baseline Content-Security-Policy meta
 //               (object-src 'none'; base-uri 'self').
+//   6. weight   each page stays under its gzipped size budget, and no image a page
+//               links is over 1 MB. Budgets are the sizes measured on 2026-12-12
+//               plus about 10%; raise one on purpose, with the reason in the commit.
 //   5. rules    every field a game writes to a Firestore collection is in the field
 //               list firestore.rules gives that collection, and every collection a
 //               game writes to has a match block.
@@ -23,6 +26,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { gzipSync } from 'node:zlib';
+import { statSync } from 'node:fs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -70,6 +75,10 @@ const stripBlocks = (html) => html
 
 const isExternal = (u) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\{|\$)/i.test(u) || u === '';
 
+const IMAGE_CAP = 1_000_000;
+const IMAGE_RE = /\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
+const linkedImages = new Map(); // path -> bytes
+
 function checkTarget(page, from, raw, line, rule = 'links') {
   const url = raw.trim().split('#')[0].split('?')[0];
   if (isExternal(raw.trim()) || !url) return;
@@ -79,6 +88,7 @@ function checkTarget(page, from, raw, line, rule = 'links') {
   const abs = target.startsWith('/') ? join(ROOT, target) : join(ROOT, dirname(from), target);
   const exists = existsSync(abs) || (target.endsWith('/') && existsSync(join(abs, 'index.html')));
   if (!exists) fail(page, rule, `line ${line}: "${raw}" points at ${relative(ROOT, abs)}, which does not exist`);
+  else if (IMAGE_RE.test(abs)) linkedImages.set(relative(ROOT, abs), statSync(abs).size);
 }
 
 function checkLinks(page, html) {
@@ -197,9 +207,32 @@ for (const icon of manifest?.icons || []) checkTarget('manifest.webmanifest', 'm
   if (!counts.collections) fail('Games/', 'rules', 'found no leaderboard writes; the pattern in this check may be stale');
 }
 
+// ---- 6. weight ----------------------------------------------------------------
+{
+  // gzipped bytes, measured 2026-12-12 in brackets
+  const BUDGET = {
+    'index.html': 125_000, // 111,765
+    'Games/neon-survivors.html': 615_000, // 558,077
+    'Games/neon-dig.html': 143_000, // 129,809
+    'Games/neon-tower-defense.html': 131_000, // 118,995
+    'Games/neon-brickbreaker.html': 67_000, // 60,465
+  };
+  const DEFAULT_BUDGET = 45_000; // the other pages: 28,221 to 38,674
+  for (const page of PAGES) {
+    const gz = gzipSync(readFileSync(join(ROOT, page)), { level: 9 }).length;
+    const cap = BUDGET[page] ?? DEFAULT_BUDGET;
+    if (gz > cap) fail(page, 'weight', `${gz} bytes gzipped, over its ${cap} budget`);
+  }
+  for (const [img, bytes] of linkedImages) {
+    if (bytes > IMAGE_CAP) fail(img, 'weight', `${bytes} bytes, over the ${IMAGE_CAP} image cap`);
+  }
+  counts.weighed = PAGES.length + linkedImages.size;
+}
+
 // ---- report -------------------------------------------------------------------
 const summary = `${counts.scripts} inline scripts, ${counts.json} JSON blocks, ${counts.links} local links, ` +
-  `${counts.images} images, ${counts.iframes} iframes, ${counts.collections} leaderboard writes across ${PAGES.length} pages`;
+  `${counts.images} images, ${counts.iframes} iframes, ${counts.collections} leaderboard writes, ` +
+  `${counts.weighed} files weighed across ${PAGES.length} pages`;
 if (failures.length) {
   console.error(`check-static: ${failures.length} failure(s)\n  ${failures.join('\n  ')}\n(${summary})`);
   process.exit(1);

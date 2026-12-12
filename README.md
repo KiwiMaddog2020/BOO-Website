@@ -61,13 +61,13 @@ Opening `index.html` straight from disk can break the game frames, so use a serv
 
 ## Tests and deploy
 
-Static checks run first, with plain Node and no install: every inline script parses, every local link and image path exists, the page metadata and JSON-LD are intact, every image has alt text, every page keeps its baseline security policy, and each field a game writes to a leaderboard is in that collection's field list in `firestore.rules`.
+Static checks run first, with plain Node and no install: every inline script parses, every local link and image path exists, the page metadata and JSON-LD are intact, every image has alt text, every page keeps its baseline security policy, each field a game writes to a leaderboard is in that collection's field list in `firestore.rules`, and each page stays under its gzipped size budget (`index.html` is about 112 KB gzipped) with no linked image over 1 MB.
 
 ```bash
 npm run check        # same as: node tools/check-static.mjs
 ```
 
-The end-to-end suite uses Playwright: 22 critical-path tests (`tests/e2e/critical-paths.spec.js`), 8 arcade tests (`tests/e2e/arcade-games.spec.js`: every game boots with no uncaught errors and a sized canvas, and phones never scroll sideways) and 6 game rules tests (`tests/e2e/game-rules.spec.js`: Neon Snake's scoring, wrap-around walls and self-collision, driven through the game's own update step). They run on five browser projects: desktop Chrome, an Android phone, an iPhone, and two iPads; the rules tests run on desktop Chrome only.
+The end-to-end suite uses Playwright: 25 critical-path tests (`tests/e2e/critical-paths.spec.js`, including the phone menu reaching every section), 8 arcade tests (`tests/e2e/arcade-games.spec.js`: every game boots with no uncaught errors and a sized canvas, and phones never scroll sideways) and 14 game rules tests (`tests/e2e/game-rules.spec.js`: scoring, lives and death in Neon Snake, Neon Brickbreaker and Clyde's Big Jump, driven through each game's own step function). They run on five browser projects: desktop Chrome, an Android phone, an iPhone, and two iPads; the rules tests run on desktop Chrome only.
 
 ```bash
 npm ci

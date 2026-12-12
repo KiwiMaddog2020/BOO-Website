@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Train A (V1_103): critical-path E2E tests for the BOO band site. Started
- * as 10 tests; now 22 (numbered 1-22, not in file order).
+ * as 10 tests; now 25 (numbered 1-25, not in file order).
  *
  * These cover regression surfaces that have caused production breakage in
  * the V1_82 → V1_102 range — touch handlers, arcade aspect normalization,
@@ -261,6 +261,65 @@ test.describe('BOO website — critical paths', () => {
       await expect(a).toHaveAttribute('rel', /noopener/);
     }
     expect(hosts.sort()).toEqual(['music.apple.com', 'open.spotify.com', 'www.instagram.com', 'www.youtube.com']);
+  });
+
+  test('23. phone menu: each section opens from the menu, one at a time, with no side-scroll', async ({ page }, testInfo) => {
+    // The phone navigation path (V1_149 overlay, V1_479 lock): hamburger, tile,
+    // fade. Each section must end up the only active one and the page must
+    // never scroll sideways on it. Runs wherever the hamburger shows; it must
+    // show on the phone projects.
+    const toggle = page.locator('#nav-mobile-toggle');
+    const shown = await toggle.isVisible();
+    if (/mobile-/.test(testInfo.project.name)) expect(shown, 'the menu button shows on phones').toBe(true);
+    if (!shown) test.skip();
+    const ids = await page.locator('#nav-overlay .nav-tile').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-section')));
+    expect(ids.length).toBeGreaterThanOrEqual(5);
+    for (const id of ids) {
+      await toggle.click();
+      await expect(page.locator('body')).toHaveClass(/nav-overlay-open/);
+      await page.locator(`#nav-overlay .nav-tile[data-section="${id}"]`).click();
+      await expect(page.locator(`section#${id}`)).toHaveClass(/section-active/, { timeout: 5000 });
+      await expect(page.locator('section.section-active')).toHaveCount(1);
+      await expect(page.locator('body')).not.toHaveClass(/nav-overlay-open/);
+      const o = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      expect(o.scrollW, `${id}: scrollWidth ${o.scrollW} > clientWidth ${o.clientW}`).toBeLessThanOrEqual(o.clientW + 2);
+      // the tile lock (650 ms) and the fade must finish before the next tap
+      await page.waitForTimeout(800);
+    }
+  });
+
+  test('24. phone menu: Escape closes it and hands focus back to the button (V1_479)', async ({ page }) => {
+    const toggle = page.locator('#nav-mobile-toggle');
+    if (!(await toggle.isVisible())) test.skip();
+    await toggle.click();
+    await expect(page.locator('body')).toHaveClass(/nav-overlay-open/);
+    await page.locator('#nav-overlay .nav-tile').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveClass(/nav-overlay-open/);
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('25. music player: a wide screen keeps the hide choice; a phone load never overwrites it (V1_165)', async ({ page }) => {
+    const wide = await page.evaluate(() => window.innerWidth > 768);
+    const player = page.locator('#music-player');
+    if (wide) {
+      await page.evaluate(() => localStorage.setItem('musicPlayerHidden', 'true'));
+      await page.reload();
+      await expect(player).toHaveClass(/hidden/);
+      await page.evaluate(() => localStorage.setItem('musicPlayerHidden', 'false'));
+      await page.reload();
+      await expect(player).not.toHaveClass(/hidden/);
+    } else {
+      await page.evaluate(() => localStorage.setItem('musicPlayerHidden', 'false'));
+      await page.reload();
+      await page.waitForLoadState('domcontentloaded');
+      await expect(player).not.toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem('musicPlayerHidden'))).toBe('false');
+    }
   });
 
   test('19. all 7 arcade game files respond 200', async ({ request }) => {
