@@ -274,6 +274,9 @@ test.describe('BOO website — critical paths', () => {
     if (!shown) test.skip();
     const ids = await page.locator('#nav-overlay .nav-tile').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-section')));
     expect(ids.length).toBeGreaterThanOrEqual(5);
+    // the loading screen covers the menu button until it has faded out
+    await expect(page.locator('body')).toHaveClass(/page-loaded/, { timeout: 15000 });
+    await expect(page.locator('#page-loader')).toBeHidden({ timeout: 5000 });
     for (const id of ids) {
       // WebKit's 'stable' check can stall here while the page animates behind
       // the menu, so the taps are forced once the target is visible; every
