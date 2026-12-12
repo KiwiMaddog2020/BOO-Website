@@ -1,5 +1,7 @@
 # BOO Arcade — canonical UI spec (Kevin-approved, V1_503–V1_511)
 
+> **Status (checked 2026-12-12):** current. The shared UI standard the seven arcade games follow today. Index: [README.md](README.md).
+
 Applies in every game (reference frame 640x718; phone 387x435; compact = frame <= 420px tall).
 All DOM sizes below are at --ui-zoom 1 (the existing zoom rule scales them up on big frames).
 Exceptions: Clyde keeps its intro/THE STORY flow and its own GAME OVER screen (but with canonical

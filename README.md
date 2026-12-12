@@ -61,7 +61,13 @@ Opening `index.html` straight from disk can break the game frames, so use a serv
 
 ## Tests and deploy
 
-The end-to-end suite uses Playwright: 21 critical-path tests (`tests/e2e/critical-paths.spec.js`) and 8 arcade tests (`tests/e2e/arcade-games.spec.js`: every game boots with no uncaught errors and a sized canvas, and phones never scroll sideways). They run on five browser projects: desktop Chrome, an Android phone, an iPhone, and two iPads.
+Static checks run first, with plain Node and no install: every inline script parses, every local link and image path exists, the page metadata and JSON-LD are intact, every image has alt text, every page keeps its baseline security policy, and each field a game writes to a leaderboard is in that collection's field list in `firestore.rules`.
+
+```bash
+npm run check        # same as: node tools/check-static.mjs
+```
+
+The end-to-end suite uses Playwright: 22 critical-path tests (`tests/e2e/critical-paths.spec.js`), 8 arcade tests (`tests/e2e/arcade-games.spec.js`: every game boots with no uncaught errors and a sized canvas, and phones never scroll sideways) and 6 game rules tests (`tests/e2e/game-rules.spec.js`: Neon Snake's scoring, wrap-around walls and self-collision, driven through the game's own update step). They run on five browser projects: desktop Chrome, an Android phone, an iPhone, and two iPads; the rules tests run on desktop Chrome only.
 
 ```bash
 npm ci
@@ -69,7 +75,7 @@ npx playwright install chromium
 npm run test:e2e -- --project=chromium --project=mobile-android   # local run without WebKit
 ```
 
-- `.github/workflows/test.yml` runs the suite on every push and pull request to `main`.
+- `.github/workflows/test.yml` runs the static checks and the suite on every push and pull request to `main`.
 - `.github/workflows/static.yml` deploys to GitHub Pages only after that run succeeds on `main`, and deploys the exact commit that was tested.
 
 ## Repo map
@@ -80,6 +86,7 @@ cancel.html, success.html  Checkout return pages
 Games/                     Arcade games (one HTML file each) and the shared music engine
 Images/, Music/            Site images, icons and the band's tracks
 tests/e2e/                 Playwright tests; config in playwright.config.js
+tools/check-static.mjs     Static checks (npm run check)
 firestore.rules            Leaderboard security rules (firebase.json points to it)
 manifest.webmanifest, robots.txt, sitemap.xml, humans.txt   Install and discovery files
 docs/                      Design specs, plans and dated audits; start at docs/README.md

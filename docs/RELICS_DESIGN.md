@@ -1,5 +1,7 @@
 # RELICS — Megabonk-style item system for BOO Survivors (V1_434+)
 
+> **Status (checked 2026-12-12):** design for BOO Survivors relics, with its open questions kept as written. Index: [README.md](README.md).
+
 Kevin's brief: "change out our chests for megabonk style upgrades (think moldy cheese).
 we need a full fledged system in this regard, scored against megabonk" — overnight
 /goal loop to 90/100 where 100 = a full Megabonk-class item system.

@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Train A (V1_103): critical-path E2E tests for the BOO band site. Started
- * as 10 tests; now 21 (numbered 1-21, not in file order).
+ * as 10 tests; now 22 (numbered 1-22, not in file order).
  *
  * These cover regression surfaces that have caused production breakage in
  * the V1_82 → V1_102 range — touch handlers, arcade aspect normalization,
@@ -204,10 +204,10 @@ test.describe('BOO website — critical paths', () => {
     expect(parsed['name']).toBe('Bunch of Others');
   });
 
-  test('10. computeFullscreenIframeSize returns a non-zero size (V1_97, V1_491)', async ({ page }) => {
+  test('10. computeFullscreenIframeSize returns a 640:718 box inside the viewport (V1_97, V1_491)', async ({ page }) => {
     // V1_97 added a letterbox cap; V1_491 replaced it with one 640:718 stage
     // shape and exposes the function on window. This checks it returns a
-    // sensible {width, height}.
+    // non-zero box with that shape that fits the viewport.
     // We can't trigger native fullscreen in headless tests, so we exercise
     // the function directly via page.evaluate.
     const result = await page.evaluate(() => {
@@ -232,6 +232,35 @@ test.describe('BOO website — critical paths', () => {
     expect(result.out).toHaveProperty('height');
     expect(result.out.width).toBeGreaterThan(0);
     expect(result.out.height).toBeGreaterThan(0);
+    // The stage is always 640:718. Whole-pixel rounding keeps the error
+    // under 0.5px a side, so 1% is a loose bound that still catches a
+    // per-game aspect creeping back in.
+    const ratio = result.out.width / result.out.height;
+    expect(Math.abs(ratio - 640 / 718) / (640 / 718), `aspect ${ratio} should be 640/718`).toBeLessThan(0.01);
+    // The box sits inside the viewport.
+    if (result.out.vw > 0 && result.out.vh > 0) {
+      expect(result.out.left).toBeGreaterThanOrEqual(0);
+      expect(result.out.top).toBeGreaterThanOrEqual(0);
+      expect(result.out.left + result.out.width).toBeLessThanOrEqual(result.out.vw);
+      expect(result.out.top + result.out.height).toBeLessThanOrEqual(result.out.vh);
+    }
+  });
+
+  test('22. home links to all four streaming and social profiles in a new tab', async ({ page }) => {
+    // The charter's mission: story, music and paths to streaming. These four
+    // links are how a new listener leaves for the music.
+    const links = page.locator('.home-social-links a');
+    await expect(links).toHaveCount(4);
+    const hosts = [];
+    for (let i = 0; i < 4; i++) {
+      const a = links.nth(i);
+      const href = await a.getAttribute('href');
+      expect(href, `link ${i} must be https`).toMatch(/^https:\/\//);
+      hosts.push(new URL(href || '').host);
+      await expect(a).toHaveAttribute('target', '_blank');
+      await expect(a).toHaveAttribute('rel', /noopener/);
+    }
+    expect(hosts.sort()).toEqual(['music.apple.com', 'open.spotify.com', 'www.instagram.com', 'www.youtube.com']);
   });
 
   test('19. all 7 arcade game files respond 200', async ({ request }) => {
