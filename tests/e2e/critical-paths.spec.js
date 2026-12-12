@@ -275,13 +275,15 @@ test.describe('BOO website — critical paths', () => {
     const ids = await page.locator('#nav-overlay .nav-tile').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-section')));
     expect(ids.length).toBeGreaterThanOrEqual(5);
     for (const id of ids) {
-      await toggle.click();
+      // WebKit's 'stable' check can stall here while the page animates behind
+      // the menu, so the taps are forced once the target is visible; every
+      // outcome below is still asserted.
+      await expect(toggle).toBeVisible();
+      await toggle.click({ force: true });
       await expect(page.locator('body')).toHaveClass(/nav-overlay-open/);
       const tile = page.locator(`#nav-overlay .nav-tile[data-section="${id}"]`);
       await expect(tile).toBeVisible();
       await expect(tile).toHaveCSS('opacity', '1');
-      // WebKit can report the tile as never 'stable' while the overlay's
-      // staggered fade settles, so tap it once it is fully shown.
       await tile.click({ force: true });
       await expect(page.locator(`section#${id}`)).toHaveClass(/section-active/, { timeout: 5000 });
       await expect(page.locator('section.section-active')).toHaveCount(1);
