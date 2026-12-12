@@ -1,12 +1,15 @@
 // @ts-check
 /**
- * Train A (V1_103): 10 critical-path E2E tests for the BOO band site.
+ * Train A (V1_103): critical-path E2E tests for the BOO band site. Started
+ * as 10 tests; now 21 (numbered 1-21, not in file order).
  *
  * These cover regression surfaces that have caused production breakage in
  * the V1_82 → V1_102 range — touch handlers, arcade aspect normalization,
- * lightbox, section transitions, page-level JS errors. They run on three
- * viewports (Desktop Chrome, Pixel 7, iPhone 14 Pro) so a regression that
- * only shows on mobile (e.g. V1_94) gets caught before deploy.
+ * lightbox, section transitions, page-level JS errors. They run on the five
+ * projects in playwright.config.js (Desktop Chrome, Pixel 7, iPhone 14 Pro,
+ * iPad Mini landscape, iPad Pro 11) so a regression that only shows on
+ * mobile (e.g. V1_94) gets caught before deploy. Some tests skip on
+ * projects they do not apply to.
  */
 const { test, expect } = require('@playwright/test');
 
@@ -201,8 +204,10 @@ test.describe('BOO website — critical paths', () => {
     expect(parsed['name']).toBe('Bunch of Others');
   });
 
-  test('10. computeFullscreenIframeSize caps letterbox at ~8% per side (V1_97)', async ({ page }) => {
-    // Verify the V1_97 letterbox-cap math reaches the iframe at fullscreen.
+  test('10. computeFullscreenIframeSize returns a non-zero size (V1_97, V1_491)', async ({ page }) => {
+    // V1_97 added a letterbox cap; V1_491 replaced it with one 640:718 stage
+    // shape and exposes the function on window. This checks it returns a
+    // sensible {width, height}.
     // We can't trigger native fullscreen in headless tests, so we exercise
     // the function directly via page.evaluate.
     const result = await page.evaluate(() => {
@@ -216,8 +221,9 @@ test.describe('BOO website — critical paths', () => {
       return { available: true, out };
     });
     if (!result.available) {
-      // Function is closure-scoped and not exposed on window — that's OK,
-      // skip the math assertion and verify the constant exists in source.
+      // Legacy fallback from before V1_491. The function is exposed on
+      // window now, and MAX_LETTERBOX_RATIO is gone, so reaching this branch
+      // fails, which flags that the exposure was lost.
       const html = await page.content();
       expect(html).toContain('MAX_LETTERBOX_RATIO = 0.08');
       return;

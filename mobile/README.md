@@ -2,7 +2,7 @@
 
 Capacitor 6 wrapper (Phase 2, V1_96+). Wraps the existing HTML5 games from `../Games/` into a native iOS app. The web site at `bunchofothers.com` and this app share the same game source files — there is no parallel codebase.
 
-See `/Users/kevin/.claude/plans/i-want-to-take-noble-gizmo.md` for the full plan.
+The full plan for this wrapper is kept outside the repo; this README covers what you need to build it.
 
 ## Source of truth
 
