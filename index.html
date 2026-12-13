@@ -8130,10 +8130,6 @@
         .home-cta-row {
             display: none;
         }
-        /* V1_518: the 3D vinyl loop only exists inside the desktop fence below */
-        .hero-video {
-            display: none;
-        }
 
         /* Release badge: neon chip pinned to the bottom of the cover instead of
            plain text floating over the artwork's own title lockup. */
@@ -8449,6 +8445,10 @@
                 border-radius: 50%;
                 z-index: 0;
                 background:
+                    /* V1_519: rendered record (Blender, top-down, lit only by an
+                       elevation-symmetric dome so nothing on it turns with the spin).
+                       The gradients below stay as the fallback if it fails to load. */
+                    url("Images/Hero/curiosity-record.webp") center / 100% 100% no-repeat,
                     /* label */
                     radial-gradient(circle,
                         #08080c 0 3.4%, transparent 3.7%),
@@ -8480,43 +8480,22 @@
                 animation: vinylSpin 16s linear infinite;
                 will-change: transform;
             }
-            /* V1_518: 3D vinyl loop. Same box as the cover (absolute, inset 0), so no
-               layout shift. It stays transparent until it is actually playing, then fades
-               in over the cover and retires the CSS vinyl above, which remains the
-               fallback whenever the loop does not run (reduced motion, Save-Data, autoplay
-               blocked, decode error). */
-            #home .hero-video {
-                display: block;
+            /* V1_519: the groove sheen (two opposing light wedges) is a separate layer in
+               the same box that does NOT spin, so the light stays put while the record
+               turns under it, as on a real turntable. Below the cover (img z-index 1). */
+            #home .hero-image-container::after {
+                content: '';
                 position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                -o-object-fit: cover;
-                object-fit: cover;
-                border-radius: 18px;
-                z-index: 1;
-                opacity: 0;
+                top: 50%;
+                right: -18%;
+                width: 90%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                z-index: 0;
                 pointer-events: none;
-                background: transparent;
-                -webkit-transition: opacity 0.6s ease, -webkit-transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-                transition: opacity 0.6s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            #home .hero-image-container.hero-video-on .hero-video {
-                opacity: 1;
-            }
-            #home .hero-image-container:hover .hero-video {
-                -webkit-transform: translateY(-6px) scale(1.012);
-                transform: translateY(-6px) scale(1.012);
-            }
-            #home .hero-image-container::before {
-                -webkit-transition: opacity 0.6s ease;
-                transition: opacity 0.6s ease;
-            }
-            #home .hero-image-container.hero-video-on::before {
-                opacity: 0;
-                -webkit-animation-play-state: paused;
-                animation-play-state: paused;
+                background: url("Images/Hero/curiosity-record-sheen.webp") center / 100% 100% no-repeat;
+                -webkit-transform: translateY(-50%);
+                transform: translateY(-50%);
             }
             #home .album-announcement {
                 bottom: 6%;
@@ -9862,14 +9841,6 @@
         </div>
         <div class="hero-image-container">
             <img src="Images/CuriosityAlbumCover.png" alt="Curiosity - Bunch of Others" class="hero-image" fetchpriority="high">
-            <!-- V1_518: desktop-only 3D vinyl loop over the cover. No src / poster in the markup:
-                 the script at the end of <body> attaches them inside the desktop fence only, so
-                 phones, iPads, reduced-motion and Save-Data never download a byte of it. The img
-                 above stays the accessible (alt) element; the video is decorative. -->
-            <video class="hero-video" autoplay muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"
-                   data-poster="Images/Hero/curiosity-vinyl-loop-poster.webp"
-                   data-webm="Images/Hero/curiosity-vinyl-loop.webm"
-                   data-mp4="Images/Hero/curiosity-vinyl-loop.mp4"></video>
             <p class="album-announcement">Curiosity LP Available Now</p>
         </div>
         <div class="home-social-links">
@@ -13651,78 +13622,6 @@
                 });
             });
         }
-    </script>
-    <script>
-        // V1_518: desktop hero 3D vinyl loop. Armed after window load (never competes with
-        // the cover image / fonts), only inside the V1_459 desktop fence, never under
-        // prefers-reduced-motion or Save-Data. Plays only while #home is the active section
-        // and the tab is visible. If it never reaches "playing", nothing changes on screen.
-        (function () {
-            var video = document.querySelector('#home .hero-video');
-            var home = document.getElementById('home');
-            if (!video || !home || !window.matchMedia) return;
-            var box = video.parentNode;
-            var FENCE = '(min-width: 1100px) and (orientation: landscape) and (hover: hover) and (pointer: fine)';
-            var CALM = '(prefers-reduced-motion: reduce)';
-            var fence = window.matchMedia(FENCE);
-            var calm = window.matchMedia(CALM);
-            var conn = navigator.connection;
-            var armed = false;
-            var started = false;
-
-            function wanted() {
-                // fresh queries: a cached list can lag when several features flip at once
-                return window.matchMedia(FENCE).matches && !window.matchMedia(CALM).matches && !(conn && conn.saveData);
-            }
-            function arm() {
-                if (armed) return;
-                armed = true;
-                video.muted = true;
-                video.setAttribute('poster', video.getAttribute('data-poster'));
-                [['data-webm', 'video/webm; codecs="vp9"'], ['data-mp4', 'video/mp4']].forEach(function (s) {
-                    var el = document.createElement('source');
-                    el.src = video.getAttribute(s[0]);
-                    el.type = s[1];
-                    video.appendChild(el);
-                });
-                video.addEventListener('playing', function () {
-                    if (wanted()) box.classList.add('hero-video-on');
-                });
-                video.load();
-            }
-            function sync() {
-                if (!started) return;
-                if (!wanted()) {
-                    box.classList.remove('hero-video-on');
-                    if (armed) video.pause();
-                    return;
-                }
-                arm();
-                if (document.hidden || !home.classList.contains('section-active')) {
-                    video.pause();
-                    return;
-                }
-                var p = video.play();
-                if (p && p.catch) p.catch(function () {});
-            }
-            function watch(mq) {
-                if (mq.addEventListener) mq.addEventListener('change', sync);
-                else if (mq.addListener) mq.addListener(sync);
-            }
-            function start() {
-                started = true;
-                watch(fence);
-                watch(calm);
-                if (conn && conn.addEventListener) conn.addEventListener('change', sync);
-                document.addEventListener('visibilitychange', sync);
-                if (window.MutationObserver) {
-                    new MutationObserver(sync).observe(home, { attributes: true, attributeFilter: ['class'] });
-                }
-                sync();
-            }
-            if (document.readyState === 'complete') start();
-            else window.addEventListener('load', start);
-        })();
     </script>
 </body>
 </html>
