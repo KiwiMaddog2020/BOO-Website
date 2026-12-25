@@ -20,32 +20,18 @@ Single-page psychedelic experience with layered visual effects, smooth transitio
 
 - **Fixed-section navigation** with black overlay fade transitions and card indicators
 - **Floating pill music player** with track controls, progress bar, and volume slider
-- **Animated loading screen** with color-sweep logo effect (hot orange → cool cyan)
-- **Lightbox gallery** with keyboard navigation and download support
+- **Loading screen** where the band's lettering waits in the dark until the lamp comes on behind it
+- **Lightbox gallery** with swipe, keyboard navigation and download support
 - **Lazy loading** with 300px preload margin for instant image reveals
 - **Section navigation** by nav menu, mouse wheel, touch, and keyboard with direction detection (mobile uses a hamburger + fullscreen overlay menu)
 
-### Visual Effects
+### The Light Show
 
-Each section features multiple animated overlay layers (desktop):
-
-- Color mist gradients with breathing animations
-- Liquid morphing overlay with screen blend
-- Oil slick shimmer effects
-- Wavy flutter waves with combined ripple animations
-- Color splotches with soft glow
-- Lava blobs with organic movement
-- Chrome color sweep and shimmer
-- Per-section psychedelic backgrounds with breathing warp
-- Ambient color wash (section::after)
-
-### Browser Optimizations
-
-- **Safari** (iOS/macOS): Static title styling, boosted overlay opacity, direct style injection
-- **Chrome/Chromium**: All overlay animations disabled on desktop to prevent flickering, mobile GPU stability fixes
-- **Firefox/LibreWolf**: Dedicated detection, desaturated overlays to match cross-browser consistency
-- **Android**: Direct gradient fade-overlays, GPU acceleration on animated elements
-- **Mobile (all)**: Lightweight builds strip all overlay effects while preserving background breathing animation
+- One canvas behind every section plays the band's own liquid-light photos as moving liquid. It drifts, stirs under a finger or cursor, and follows the song once the music is on
+- Titles are drawn in the band's own hand-made lettering; panels and buttons are black paper with a white outline
+- The same rules draw it in every browser, on phones, tablets and computers
+- Browsers without WebGL, and visitors who ask for reduced motion, get still slides
+- How it works and how to change it: [docs/LIGHT_SHOW.md](docs/LIGHT_SHOW.md)
 
 ## The Arcade
 
@@ -68,7 +54,7 @@ Seven custom HTML5 games with global Firebase leaderboards:
 - Fullscreen button with hybrid scaling (transform for desktop, pseudo-fullscreen for iOS)
 - Touch scroll prevention — game interactions don't trigger page scrolling
 - Keyboard input capture when game is focused
-- Performance mode — disables overlay animations when arcade section is active
+- Performance mode — while the arcade is open, the light show holds still on phones and tablets and slows down on computers
 
 ## Tech Stack
 
@@ -76,7 +62,8 @@ Seven custom HTML5 games with global Firebase leaderboards:
 - **Games:** HTML5 Canvas with custom physics
 - **Leaderboards:** Firebase Firestore
 - **Analytics:** Google Analytics GA4
-- **Fonts:** Tilt Neon (titles), Oxanium (body), Exo 2 (UI), Orbitron (games), Poppins (nav). Bebas Neue and Rumble Brave appear in the historical record only — not used in new work.
+- **Light show:** WebGL, no libraries
+- **Fonts:** Poppins (site), Tilt Neon (phone menu), Oxanium (games). The big titles are drawings, not a font.
 
 ## Files
 
@@ -88,7 +75,8 @@ CLAUDE.md                # Dev context + Dev Protocol
 README.md                # This file
 SECURITY.md              # Security policy
 Images/                  # Site images and favicons
-Music/                   # Band audio tracks
+Music/                   # Band audio tracks (Music/Lights = light cues per song)
+tools/                   # Helper scripts, run by hand (song-lights.py makes the light cues)
 Games/                   # Arcade HTML5 games (iframe-embedded)
   clydes-big-jump.html
   neon-brickbreaker.html
