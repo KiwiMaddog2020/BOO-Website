@@ -19,16 +19,16 @@ Psychedelic rock band website for **Bunch of Others (BOO)** — Kelowna, BC. Sin
 - **Analytics:** Google Analytics — ID `G-ELVHNXC9MJ`
 - **Hosting:** GitHub Pages
 - **Version control:** Git + GitHub Desktop (Windows)
-- **Tests (V1_104+):** Playwright E2E (`tests/e2e/critical-paths.spec.js`); 18 tests across 3 viewports (chromium / mobile-android / mobile-ios). CI deploy is gated on this suite passing (V1_166)
+- **Tests (V1_104+):** Playwright E2E: `tests/e2e/critical-paths.spec.js` (25 tests) + `tests/e2e/game-rules.spec.js` (Snake, Brickbreaker and Clyde rules, chromium only) + `tests/e2e/arcade-games.spec.js` (every game boots with zero uncaught errors and a sized canvas; phone no-overflow) across 5 projects (chromium / mobile-android / mobile-ios / ipad-mini-landscape / ipad-pro-portrait). CI deploy is gated on this suite and `node tools/check-static.mjs` passing (V1_166). Local runs without WebKit: `--project=chromium --project=mobile-android`
 - **CI:** GitHub Actions — `.github/workflows/test.yml` runs Playwright on push/PR to `main`
 - **PWA (V1_116+):** `manifest.webmanifest` makes the site installable on Android + iOS Add-to-Home-Screen
 - **SEO/discovery (V1_108):** `sitemap.xml`, `robots.txt`, JSON-LD `MusicGroup` schema; `humans.txt` credits (V1_121)
 
 **Fonts (current):**
 - Tilt Neon — display / psychedelic titles (declared)
-- Oxanium — body / UI
+- Oxanium: body / UI, and the font of all 7 arcade games (CSS + canvas) since V1_245
 - Exo 2 — secondary UI
-- Orbitron — games (arcade HTML files)
+- Orbitron: *historical games font; replaced by Oxanium across the arcade in V1_245, avoid in new work*
 - Poppins — navigation (loaded via Google Fonts)
 - Rumble Brave — home h1 + section h2 headers (V1_110 promoted this from historical; declared with cursive fallback per V1_123 — Kevin prefers the system-cursive look it falls back to)
 - Bebas Neue — *historical, avoid in new work*
@@ -101,7 +101,7 @@ Reference builds when design drifts. Match exactly when reverting.
 
 ## Arcade Suite
 
-Seven HTML5 games, iframe-embedded into main site. All use Orbitron font, cyan/magenta/gold button palette, Firebase leaderboards.
+Seven HTML5 games, iframe-embedded into main site. All use Oxanium font (unified V1_245), cyan/magenta/gold button palette, Firebase leaderboards.
 
 | File | Game | Collection | Fields |
 |------|------|------------|--------|

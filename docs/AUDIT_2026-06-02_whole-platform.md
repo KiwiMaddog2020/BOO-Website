@@ -306,4 +306,4 @@ These either need a confirmation/reconcile step before they're safe, or are a pr
 
 ---
 
-**Relevant files:** `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/index.html`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/Games/*.html`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/firestore.rules`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/manifest.webmanifest`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/.github/workflows/static.yml` + `test.yml`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/mobile/capacitor.config.json` + `mobile/ios/App/App/Info.plist`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/Images/CuriosityAlbumCover.png` + `Images/Favicon/favicon.svg`, `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website/.gitignore` + `_unused/`.
+**Relevant files:** `index.html`, `Games/*.html`, `firestore.rules`, `manifest.webmanifest`, `.github/workflows/static.yml` + `test.yml`, `mobile/capacitor.config.json` + `mobile/ios/App/App/Info.plist`, `Images/CuriosityAlbumCover.png` + `Images/Favicon/favicon.svg`, `.gitignore` + `_unused/`.

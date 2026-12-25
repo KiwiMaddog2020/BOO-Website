@@ -10,7 +10,7 @@ This charter is the durable source of truth for this repo. Every Ensemble Agent 
 
 - **Slug:** `boo-website`
 - **One-line description:** Single-page psychedelic website for Bunch of Others (BOO) — a Kelowna-based rock band — with a 7-game HTML5 arcade and Firebase leaderboards.
-- **Repo path:** `/Users/kevin/Documents/GitHub/BOO-Website/BOO-Website`
+- **Repo path:** the repo root (wherever it is cloned)
 - **Primary contact:** Kevin (project lead, sole developer)
 - **Live:** https://bunchofothers.com
 
@@ -50,7 +50,7 @@ BOO formed in 2024 after Jeff discovered his late brother Kyle's (Fields of Gree
 | VCS | Git + GitHub Desktop (Windows) |
 | Local dev | `python3 -m http.server 8000` (or `devserver.py` in active worktree) |
 | iOS port | Xcode (beta, iOS 26.2 runtime), SpriteKit (Brickbreaker port, in progress) |
-| Fonts | Tilt Neon (titles), Oxanium (body), Exo 2 (UI), Orbitron (games), Poppins (nav) |
+| Fonts | Tilt Neon (titles), Rumble Brave (home and section headers), Oxanium (body and all arcade games since V1_245), Exo 2 (UI), Poppins (nav) |
 
 ## 5. Conventions
 
@@ -160,8 +160,8 @@ The Ensemble is transitioning from a self-hosted `~/.claude/orchestrator/` insta
 
 **After cutover, paths change:**
 
-- Bundle (templates, scripts, skills) moves: `/Users/kevin/.claude/orchestrator/{templates,bin,skills}/...` → `${CLAUDE_PLUGIN_ROOT}/...`
-- Writable state (state.json, chats/, charters/ fallback, briefings/, queue/, pulse/, runs/, agents/, lock_steals.log, work_hours.json) moves: `/Users/kevin/.claude/orchestrator/...` → `${CLAUDE_PLUGIN_DATA}/...`
+- Bundle (templates, scripts, skills) moves: `~/.claude/orchestrator/{templates,bin,skills}/...` → `${CLAUDE_PLUGIN_ROOT}/...`
+- Writable state (state.json, chats/, charters/ fallback, briefings/, queue/, pulse/, runs/, agents/, lock_steals.log, work_hours.json) moves: `~/.claude/orchestrator/...` → `${CLAUDE_PLUGIN_DATA}/...`
 
 **What stays here in this repo (no change):**
 

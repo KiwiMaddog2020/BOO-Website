@@ -13,6 +13,9 @@ rules_version = '2';
 //   Database → Rules). Deploying a mismatch could break leaderboard writes in
 //   production (e.g. if a game writes a field/type this file rejects).
 //
+//   Tightened 2026-12-12: per-collection field lists, a server-set
+//   timestamp and an upper bound on counters. Same deploy caution applies.
+//
 //   This file exists so the only server-side trust boundary for the public-
 //   write leaderboards is finally under version control + review + rollback.
 //
@@ -26,68 +29,96 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---- shared validators -------------------------------------------------
+    // Upper bound for any counter a game writes. Far above any real result;
+    // it only keeps values in a sane range.
+    function maxCount() {
+      return 1000000000;
+    }
     function validName(n) {
       return n is string && n.size() >= 2 && n.size() <= 12;
     }
     function nonNegInt(v) {
-      return v is int && v >= 0;
+      return v is int && v >= 0 && v <= maxCount();
+    }
+    function optCount(d, k) {
+      return !(k in d) || (d[k] is number && d[k] >= 0 && d[k] <= maxCount());
+    }
+    function optShortText(d, k) {
+      return !(k in d) || (d[k] is string && d[k].size() <= 16);
+    }
+    // Every leaderboard document: only the listed fields, a valid name and a
+    // server-set timestamp (the games write serverTimestamp()).
+    function validEntry(d, fields) {
+      return d.keys().hasOnly(fields)
+          && d.keys().hasAll(['name', 'timestamp'])
+          && validName(d.name)
+          && d.timestamp == request.time;
     }
 
     // ---- leaderboard collections (create-only, public read) ----------------
-    // Neon Brickbreaker — name, score, level
+    // Each block lists the fields its game writes (the list passed to validEntry);
+    // tools/check-static.mjs fails if a game writes a field not listed here.
+
+    // Neon Brickbreaker: name, score, level
     match /highscores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
-                    && nonNegInt(request.resource.data.score);
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'level', 'timestamp'])
+                    && nonNegInt(request.resource.data.score)
+                    && optCount(request.resource.data, 'level');
       allow update, delete: if false;
     }
 
-    // BOO Survivors — name, score
+    // BOO Survivors: name, score, time (a "m:ss" string)
     match /survivors_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
-                    && nonNegInt(request.resource.data.score);
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'time', 'timestamp'])
+                    && nonNegInt(request.resource.data.score)
+                    && optShortText(request.resource.data, 'time');
       allow update, delete: if false;
     }
 
-    // BOO Tower Defense — name, wave, kills
+    // BOO Tower Defense: name, wave, kills, mode
     match /towerdefense_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
+      allow create: if validEntry(request.resource.data, ['name', 'wave', 'kills', 'mode', 'timestamp'])
                     && nonNegInt(request.resource.data.wave)
-                    && nonNegInt(request.resource.data.kills);
+                    && nonNegInt(request.resource.data.kills)
+                    && optShortText(request.resource.data, 'mode');
       allow update, delete: if false;
     }
 
-    // Neon Dig — name, score, depth
+    // Neon Dig: name, score, depth
     match /neondig_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
-                    && nonNegInt(request.resource.data.score);
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'depth', 'timestamp'])
+                    && nonNegInt(request.resource.data.score)
+                    && optCount(request.resource.data, 'depth');
       allow update, delete: if false;
     }
 
-    // Neon Snake — name, score, length
+    // Neon Snake: name, score, length
     match /snake_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
-                    && nonNegInt(request.resource.data.score);
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'length', 'timestamp'])
+                    && nonNegInt(request.resource.data.score)
+                    && optCount(request.resource.data, 'length');
       allow update, delete: if false;
     }
 
-    // Clyde's Big Jump — name, score
+    // Clyde's Big Jump: name, score
     match /clydes_jump_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'timestamp'])
                     && nonNegInt(request.resource.data.score);
       allow update, delete: if false;
     }
 
-    // Neon Space Shooter (legacy) — name, score, wave
+    // Neon Space Shooter (legacy): name, score, wave
     match /spaceshooter_scores/{doc} {
       allow read: if true;
-      allow create: if validName(request.resource.data.name)
-                    && nonNegInt(request.resource.data.score);
+      allow create: if validEntry(request.resource.data, ['name', 'score', 'wave', 'timestamp'])
+                    && nonNegInt(request.resource.data.score)
+                    && optCount(request.resource.data, 'wave');
       allow update, delete: if false;
     }
 
