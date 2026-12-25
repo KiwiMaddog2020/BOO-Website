@@ -19,19 +19,18 @@ Psychedelic rock band website for **Bunch of Others (BOO)** — Kelowna, BC. Sin
 - **Analytics:** Google Analytics — ID `G-ELVHNXC9MJ`
 - **Hosting:** GitHub Pages
 - **Version control:** Git + GitHub Desktop (Windows)
-- **Tests (V1_104+):** Playwright E2E — `tests/e2e/critical-paths.spec.js` (25 tests) + `tests/e2e/game-rules.spec.js` (Snake, Brickbreaker and Clyde rules, chromium only) + `tests/e2e/arcade-games.spec.js` (V1_470: every game boots with zero uncaught errors + a sized canvas; phone no-overflow) across 5 projects (chromium / mobile-android / mobile-ios / ipad-mini-landscape / ipad-pro-portrait). CI deploy is gated on this suite and `node tools/check-static.mjs` passing (V1_166). Local runs without WebKit: `--project=chromium --project=mobile-android`
+- **Tests (V1_104+):** Playwright E2E — `tests/e2e/critical-paths.spec.js` (26 tests) + `tests/e2e/game-rules.spec.js` (Snake, Brickbreaker and Clyde rules, chromium only) + `tests/e2e/arcade-games.spec.js` (V1_470: every game boots with zero uncaught errors + a sized canvas; phone no-overflow) across 5 projects (chromium / mobile-android / mobile-ios / ipad-mini-landscape / ipad-pro-portrait). CI deploy is gated on this suite and `node tools/check-static.mjs` passing (V1_166). Local runs without WebKit: `--project=chromium --project=mobile-android`
 - **CI:** GitHub Actions — `.github/workflows/test.yml` runs Playwright on push/PR to `main`
 - **PWA (V1_116+):** `manifest.webmanifest` makes the site installable on Android + iOS Add-to-Home-Screen
 - **SEO/discovery (V1_108):** `sitemap.xml`, `robots.txt`, JSON-LD `MusicGroup` schema; `humans.txt` credits (V1_121)
 
 **Fonts (current):**
-- Tilt Neon — display / psychedelic titles (declared)
-- Oxanium — body / UI; **unified font across all 7 arcade games (CSS + canvas) per V1_245**
-- Exo 2 — secondary UI
+- **Big titles are not a font (V1_518):** BUNCH OF OTHERS and every section title are drawn in the band's own logo lettering, as SVG paths (`#ink-*` in the sprite at the top of `<body>`). Adding a word = adding a drawing; see `docs/LIGHT_SHOW.md`
+- Poppins — everything else on the main page: navigation, buttons, labels, cards, bio, track title
+- Oxanium — **unified font across all 7 arcade games (CSS + canvas) per V1_245**; on the main page only the skip link uses it
+- Tilt Neon — phone menu overlay only
 - Orbitron — *historical games font; replaced by Oxanium across the arcade in V1_245 — avoid in new work*
-- Poppins — navigation (loaded via Google Fonts)
-- Rumble Brave — home h1 + section h2 headers (V1_110 promoted this from historical; declared with cursive fallback per V1_123 — Kevin prefers the system-cursive look it falls back to)
-- Bebas Neue — *historical, avoid in new work*
+- Rumble Brave, Exo 2, Bebas Neue — *historical; no longer loaded by the main page as of V1_518. Rumble Brave always fell back to whatever script font the device had, which is why titles looked different on every device*
 
 **Game audio (V1_386–V1_403):** all 7 games have original procedural chiptune soundtracks — NES-style Web Audio synthesis (duty-cycle pulse leads, triangle bass, noise drums), zero audio assets. Survivors' engine is embedded in its file (V1_386/387); the other 6 games share `Games/boo-music.js` with per-game composed track data. Standard structure per game: title theme on menus, in-game rotation (shuffled, 2 loops each), game-over sting that swells back into the title. **Survivors carries a 30-track catalog** (V1_414/V1_415): title (24-bar), 27 rotation-capable 32-bar tracks — the 12 meadow originals extended to 32 bars (V1_415, shipped bars byte-identical) plus 15 per-level compositions (V1_414, 5 per new level) — a maw boss override (V1_410), and the game-over sting. **Fade-out → fade-in transitions between rotation songs** (V1_395, `ROT_FADEOUT`/`ROT_GAP`/`ROT_FADEIN` dials); **per-level pools** (V1_414 semantic change: `LEVELS[].music` IS the pool, validated against `TRACKS`, fallback full-12 if <2 valid; meadow = all 12). Per-track `echoWet` works in both engines (V1_390 shared / V1_394 Survivors). Neon-dig has a boss-room override track (V1_390, `MUSIC.setOverride`). Pause/upgrade overlays low-pass duck the music; the mute button silences music+SFX; **all game music auto-yields while the site's `#audio-player` is playing** (same-origin parent check). Track data = per-bar note strings, validated to exactly 16 steps/bar.
 
@@ -52,16 +51,7 @@ Psychedelic rock band website for **Bunch of Others (BOO)** — Kelowna, BC. Sin
 
 All on dark backgrounds. High saturation, psychedelic but not chaotic.
 
-**Per-section visual layers:**
-- Color mist gradients with breathing animation
-- Liquid morphing overlay (screen blend)
-- Oil slick shimmer
-- Wavy flutter waves with combined ripple
-- Color splotches with soft glow
-- Lava blobs with organic movement
-- Chrome color sweep and shimmer
-- Organic vine overlay (added V1_34)
-- Bloom layer
+**Backgrounds = the light show (V1_518):** one canvas behind every section plays the band's own liquid-light photos as moving liquid, stirs under a finger or cursor, and follows the song. It replaced the nine per-section overlay layers (color mist, liquid, oil slick, flutter, splotches, lava, chrome, vines, bloom). Everything solid is black paper with a white outline (`.paper`, `.chip`, `.mount`, `.slip`). How it works, how to change it, and the rules that keep it fast: `docs/LIGHT_SHOW.md`.
 
 **Mobile:** stability over flair. Strip hue-rotate and heavy filters. Use GPU-friendly transforms. CSS-first over JS transforms.
 
@@ -96,6 +86,7 @@ Reference builds when design drifts. Match exactly when reverting.
 | V1_34 | Organic vine overlay, tighter bio box, scroll-snap on html, section content shifted down |
 | **V1_36** ★ | White title outlines, centered sections (5rem padding), wavy flutter overlay, smaller medium icon — *Kevin's favorite* |
 | **V1_43** ★ | Pill music player, synced nav hover animations, restored logo glow/breathing, seamless black fades, smaller photo tiles with scale hover, new event/merch hover effects — *Kevin's favorite* |
+| V1_517 | Last build before the light show: per-section wallpapers under stacked overlays, script-font titles |
 
 ★ Canonical baselines — check drift against these first.
 
@@ -135,9 +126,8 @@ Seven HTML5 games, iframe-embedded into main site. All use Oxanium font (unified
 
 **Target device:** Kevin's OnePlus 13R (412px CSS viewport). Test against this first.
 
-- Title scaling: `clamp(3rem, 15vw, 5.4rem)` (unified across sections)
-- Mobile title line-break element present for forced wrapping
-- Hero image: `max-width` tuned for 412px
+- Title height: `--title` (V1_518), shared by every section; the photo and video grids subtract it, so a title and its grid always fit one screen
+- Home: the logo is `min(80vw, 42% of the space between the bars)` tall, the album cover `min(50vw, 25.5%)`
 - Merch CTA font fixed (V1_56)
 - iOS pseudo-fullscreen: CSS positioning (do NOT use Fullscreen API — unreliable on Safari)
 - iOS/iPadOS UA quirk: iPadOS 13+ reports as "Macintosh" — detect with touch + platform checks
@@ -307,6 +297,29 @@ firebase deploy
 - **Frame contract:** each game fills its 640:718 iframe edge to edge with uniform scale (playfield max-fits, leftover space painted in the game's own background), backing store = CSS × min(DPR, 2), DOM UI zoomed by `--ui-zoom = max(1, min(W/640, H/718))` on `html.in-iframe`, and a compact tier for frames ≤420px tall so every main screen fits 207x232..321x360 frames without scrolling. Standalone (not in an iframe) layouts are unchanged. Keep all of this when touching a game's resize code.
 - **Canonical UI standard:** `docs/ARCADE_UI_SPEC.md` — start menu (START GAME / HOW TO PLAY / LEADER BOARD, 164x39, gap 15), DOM corner buttons (mute slot 1 always visible incl. menus, pause slot 2 in play; no canvas-drawn corner buttons), a pause menu in every game (P / Esc / ⏸ / tab-hide; RESUME / LEADERBOARD / EXIT GAME + YES/NO confirm), open score modal (SUBMIT then SKIP) → start menu with PLAY AGAIN, "🏆 TOP 100" leaderboard, how-to-play with ← PREV / dots / NEXT → and GOT IT, 40px circular ✕. Per-game title glow colour is the one kept identity accent. Exceptions: Clyde (intro/THE STORY/own GAME OVER/TOP DOGS), Survivors (extra menu items, level select, RESULTS, STATS, gear), TD mode tabs. New games or screens must follow the spec.
 - **Fullscreen bridge:** games post `{type:'boo-arcade-state', paused, muted, canPause:true}` and handle `{type:'boo-arcade', cmd: 'fs-enter'|'fs-exit'|'toggle-pause'|'toggle-mute'|'request-state'}`; own corner buttons hide under `body.parent-fs`. The parent pane is generic (no game names).
+
+**V1_518 (the light show: new look for every section, on every device).** Guide: `docs/LIGHT_SHOW.md`.
+
+- **Unchanged on purpose:** nav bar, bottom bar + music player, section order, all timings (0.25s / 550ms / 0.35s + 20px), arcade game / iframe / fullscreen sizes on every device, everything inside the games, bio wording, photo set. Merch stays out of the nav with no sub-line.
+- **Backgrounds:** one WebGL canvas (`#light-show`, first thing inside `.scroll-container`) instead of the per-section wallpapers and overlay stacks. Still slides without WebGL or with reduced motion. This replaces the V1_468 wallpaper / overlay rules; there is nothing per-browser left to keep in step.
+- **Song sync:** each `playlist` entry can carry `lights:`, a small cue file made ahead of time by `tools/song-lights.py`. The audio element is only read, never re-routed, so background playback on iOS is safe. Pressing play answers at once (`BOOLight.drop`): one ring through the liquid from the record, the title lights up, the record slides out of its sleeve and turns at 33 1/3. The strip under the cover says "Loading", "Playing", or that the song would not load (the next press tries again).
+- **Lights only:** after 20 seconds of an untouched song on Home, everything but the band's name fades away. Any touch, move or key brings it back, and that touch never presses a hidden button. `LIGHTS_ONLY_AFTER = 0` switches it off.
+- **Titles:** drawn in the band's lettering (SVG), black with the white outline and breathing cyan / magenta glow from V1_36 / V1_43. ARCADE runs down both sides of the game like the painted sides of a cabinet wherever the sides are free, above the buttons on upright phones, and is left out where there is room for neither (`fitArcadeTitle()`; screen readers always get it).
+- **Home / Bio / Videos / Photos / Events:** relaid inside `.stage` (the space between the two black bars) from one set of rules, `min-aspect-ratio: 1/1` = wide layout. This replaces the V1_459 / V1_460 desktop fence. The V1_461 bio (centred text, Jeff + Shawn left, Joe + Johnny right) now applies to every wide screen 600px tall or more; sideways phones have the title over a row of all four faces, with the story beside them; upright phones and tablets open it with the whole band photo and the four names under it (`.band-shot`), then the story, all in one scrolling sheet. The wide panel is 760px or wider (it was 662px), so the whole story fits without scrolling on nearly every computer screen. Checked down to 360x560 upright and 740x304 sideways.
+- **Photos upright:** 3 across with the band photo at double size (4 across on tablets and very short phones). A big tile loads the picture in its `data-upright`. Wide screens keep the V1_460 6x2 grid.
+- **Album cover:** Home and Photos show a copy with the grey veil taken off its blacks (`Images/LightShow/CuriosityAlbumCover.webp`); the original PNG is untouched and link previews still use the original art.
+- **Events:** past shows get `event-past`; the "Nothing booked right now" card is the one to swap when a show is booked. The microphone hangs between the two columns, above them on tall phones, and is left out on upright phones 815px tall or less so both lists fit.
+- **Merch:** same gate as before (`FOURTHWALL_STORE`, `?beta=pay`). The shop grid is five rows upright, five across wide, and fits without scrolling. The five product pictures are drawings that stand in until there are real product photos (same file names, 600x600).
+- **Loading screen:** black, with the lettering on the exact spot of the Home title (`placeLoader()`); the light comes up behind it. It used to wait for the whole page, YouTube and the first game included, so a player that never answered left visitors stuck on it. Now it opens when the first slide, the cover and the typeface are ready, 2.5s at the latest; videos and the first game load after that (`html.settled`).
+- **Photo viewer:** same ids and functions, new look; its buttons live in the two black bars, plus a "3 / 12" count. Swipe changes the photo (its neighbours hang one screen away on either side, so the screen is never empty), Back closes it. `gallerySizes` must stay in step with `galleryImages` and `galleryAlts`. The 12 photo descriptions now say what is in each picture.
+- **Direct links and refresh (fault fixed):** opening or refreshing `/#videos` (or any section) used to end up with `#events` in the address bar. The address now follows the open section only, and typing a section's address into an open tab goes there. Back still leaves the site from any section, as before.
+- **Phone Home:** five section buttons under the listen row (Bio / Videos / Photos / Arcade / Events). Sections still change only through menus and buttons (V1_79).
+- **Arcade paint:** the pills and the frame are paper, the six emoji are now ink drawings (`#ico-*` in the sprite). Touch screens now show each game's name under its icon, so the pills are wider there; the games keep their size on every device. On monitors 1500x1000 and up the pills grow with the screen, upwards, so no game moves. Sideways phones 345px tall or less get a thinner frame so all four sides show; the game sits 4px lower there. On upright phones 660px tall or less the bottom bar covered the foot of the game; it now steps aside there and everything sits 10px lower. In a computer window 768px wide or less the pills used to slide under the nav and the game under the bottom bar; the sizing overhead is 222px there instead of 155px (phones and tablets keep 155px). The surround of a fullscreen game (`--boo-fs-bg`) is the Arcade's own slide turned down low instead of cyan / purple fog.
+- **Lock screen:** while a song plays, phones show its name and the cover on the lock screen and can skip songs from there or from headphone buttons (`announce()`, Media Session). Play and pause stay the browser's own.
+- **Song in the arcade:** once a song has been started, upright phones and tablets (over 660px tall) keep the music button in the arcade's bottom bar so it can be paused there.
+- **Weight:** a phone used to download 4.5 MB; now it is 0.3 MB before the page opens and 1.9 MB in all, every section's slide included. The other sections' pictures wait for `html.settled` like the videos do, and the menu uses a 128px copy of the logo.
+- **Without JavaScript:** a `<noscript>` block shows every section through its menu link over a still slide (the old page never left its loading screen).
+- **Test 22** fails if a slide, cue file or title drawing goes missing.
 
 ---
 

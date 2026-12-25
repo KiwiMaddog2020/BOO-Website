@@ -211,7 +211,7 @@ for (const icon of manifest?.icons || []) checkTarget('manifest.webmanifest', 'm
 {
   // gzipped bytes, measured 2026-12-12 in brackets
   const BUDGET = {
-    'index.html': 125_000, // 111,765
+    'index.html': 150_000, // 111,765; 136,629 on 2026-12-25 after the WebGL light show landed
     'Games/neon-survivors.html': 615_000, // 558,077
     'Games/neon-dig.html': 143_000, // 129,809
     'Games/neon-tower-defense.html': 131_000, // 118,995

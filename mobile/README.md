@@ -48,6 +48,8 @@ npx cap open ios               # open Xcode (if installed)
 
 > **Heads-up:** the first `npx cap add ios` run skipped CocoaPods install because `pod` wasn't on PATH. After installing CocoaPods, run `cd ios/App && pod install` then `npx cap sync ios` again.
 
+> **Do not force `tar` to version 7 or later** (an `overrides` entry in `package.json`, or a bot's security update). The Capacitor 6 tool needs `tar` 6; with version 7, `npx cap sync` stops at "Cannot read properties of undefined (reading 'extract')". The tool only uses `tar` to unpack its own templates, so GitHub's warnings about `tar` do not affect the app.
+
 ## Editing a game
 
 The canonical source is `../Games/<game>.html` at the repo root. To update the iOS app after editing a game:

@@ -368,4 +368,27 @@ test.describe('BOO website — critical paths', () => {
     const brick = await (await request.get('/Games/neon-brickbreaker.html')).text();
     expect(brick, 'brickbreaker startGame must have a re-entry guard').toMatch(/if\s*\(\s*gameRunning\s*\)\s*return/);
   });
+
+  test('22. light show: every slide, song cue and drawn title is there (V1_518)', async ({ page, request }) => {
+    // Runs on a browser with or without WebGL: moving light in one, still slides in the other.
+    await expect(page.locator('html')).toHaveClass(/light-(live|still)/, { timeout: 20000 });
+
+    const html = await (await request.get('/index.html')).text();
+    const slides = [...html.matchAll(/src: '([\w-]+\.webp)'/g)].map(m => 'Images/LightShow/' + m[1]);
+    const cues = [...html.matchAll(/lights: '([^']+)'/g)].map(m => m[1]);
+    expect(slides.length, 'one slide per section').toBe(8);
+    expect(cues.length, 'songs with light cues').toBeGreaterThan(0);
+    for (const file of new Set([...slides, ...cues])) {
+      const res = await request.get('/' + file);
+      expect(res.status(), `${file} should respond 200`).toBe(200);
+    }
+
+    // Titles are drawings (<use href="#ink-...">). A missing drawing would leave a blank title.
+    const gaps = await page.evaluate(() => ({
+      missing: [...document.querySelectorAll('use')].map(u => u.getAttribute('href')).filter(h => !document.querySelector(h)),
+      untitled: [...document.querySelectorAll('.scroll-container section:not(#logo-outro)')]
+        .filter(s => !s.querySelector('.ink-title .boo-sr-only, .coming-soon-banner .boo-sr-only')).map(s => s.id),
+    }));
+    expect(gaps).toEqual({ missing: [], untitled: [] });
+  });
 });
