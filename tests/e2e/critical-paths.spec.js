@@ -246,10 +246,10 @@ test.describe('BOO website — critical paths', () => {
     }
   });
 
-  test('22. home links to all four streaming and social profiles in a new tab', async ({ page }) => {
+  test('26. home links to all four streaming and social profiles in a new tab', async ({ page }) => {
     // The charter's mission: story, music and paths to streaming. These four
     // links are how a new listener leaves for the music.
-    const links = page.locator('.home-social-links a');
+    const links = page.locator('#home .listen a.chip-ico');
     await expect(links).toHaveCount(4);
     const hosts = [];
     for (let i = 0; i < 4; i++) {
